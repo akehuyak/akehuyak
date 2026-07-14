@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Tempo Azur est un jeu d'adresse mobile basé sur le rythme, les trajectoires et la précision.">
+<title>Tempo Azur — Jeu d'adresse mobile</title>
+<style>
+:root{
+  --ink:#101827;
+  --blue:#1769aa;
+  --sky:#56b7e8;
+  --coral:#ef476f;
+  --sand:#fff3d6;
+  --gold:#ffd166;
+  --white:#ffffff;
+  --muted:#657083;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--sand);color:var(--ink)}
+a{color:inherit}
+.top{
+  background:var(--white);
+  border-bottom:1px solid #e5e7eb;
+}
+.top-inner{
+  max-width:1200px;
+  margin:auto;
+  padding:18px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  flex-wrap:wrap;
+}
+.logo{
+  font-size:29px;
+  font-weight:900;
+  letter-spacing:-1px;
+  color:var(--ink);
+}
+.logo span{color:var(--coral)}
+.nav{display:flex;gap:10px;flex-wrap:wrap}
+.nav a{
+  text-decoration:none;
+  font-weight:800;
+  font-size:14px;
+  padding:10px 14px;
+  border-radius:999px;
+  color:var(--ink);
+  background:#f4f7fb;
+}
+.hero{
+  padding:72px max(22px,calc((100% - 1200px)/2));
+  display:grid;
+  grid-template-columns:.9fr 1.1fr;
+  gap:50px;
+  align-items:center;
+  background:
+    radial-gradient(circle at 13% 18%,rgba(255,209,102,.35),transparent 25%),
+    linear-gradient(135deg,#dff5ff 0%,#8ed4f5 48%,#1769aa 100%);
+  overflow:hidden;
+}
+.hero-tag,.section-tag{
+  margin:0 0 14px;
+  color:#b91c47;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  font-size:12px;
+  font-weight:900;
+}
+h1{
+  margin:0 0 22px;
+  font-size:clamp(58px,9vw,114px);
+  line-height:.84;
+  letter-spacing:-5px;
+}
+h1 span{
+  color:var(--coral);
+  text-shadow:4px 4px 0 var(--gold);
+}
+.hero-text{
+  max-width:680px;
+  font-size:21px;
+  line-height:1.65;
+  color:#203149;
+}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.btn{
+  display:inline-block;
+  text-decoration:none;
+  font-weight:900;
+  padding:18px 28px;
+  border-radius:15px;
+  background:var(--coral);
+  color:#fff;
+  box-shadow:8px 8px 0 #a91c45;
+}
+.btn.alt{
+  background:transparent;
+  color:var(--ink);
+  border:2px solid var(--ink);
+  box-shadow:none;
+}
+.game-card{
+  min-height:530px;
+  border-radius:46px;
+  background:#fff;
+  padding:20px;
+  box-shadow:0 34px 90px rgba(15,23,42,.28);
+  transform:rotate(-2deg);
+  border:2px solid rgba(16,24,39,.08);
+}
+.game-scene{
+  min-height:486px;
+  border-radius:32px;
+  overflow:hidden;
+  position:relative;
+  background:linear-gradient(180deg,#77d0f3 0 45%,#f7bf6a 45% 58%,#2e3a4c 58%);
+}
+.cloud{
+  position:absolute;
+  width:110px;
+  height:36px;
+  border-radius:999px;
+  background:#fff;
+  opacity:.85;
+}
+.c1{left:30px;top:55px}
+.c2{right:45px;top:120px}
+.path{
+  position:absolute;
+  left:50%;
+  top:45%;
+  bottom:0;
+  width:128px;
+  transform:translateX(-50%);
+  background:#303847;
+}
+.path:before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:0;
+  bottom:0;
+  width:18px;
+  transform:translateX(-50%);
+  background:repeating-linear-gradient(to bottom,#ffd166 0 34px,transparent 34px 68px);
+}
+.avatar{
+  position:absolute;
+  left:50%;
+  top:56%;
+  transform:translate(-50%,-50%);
+  font-size:110px;
+  filter:drop-shadow(0 14px 10px rgba(0,0,0,.3));
+}
+.hud{
+  position:absolute;
+  left:20px;
+  right:20px;
+  bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+}
+.hud span{
+  background:rgba(16,24,39,.75);
+  color:var(--gold);
+  padding:10px 13px;
+  border-radius:12px;
+  font-weight:900;
+}
+.section{padding:82px max(22px,calc((100% - 1180px)/2))}
+.white{background:#fff}
+.soft{background:#fff3d6}
+.blue{background:#0d3f68;color:#fff}
+.coral{background:#c72c55;color:#fff}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+h2{
+  margin:0 0 20px;
+  font-size:clamp(34px,5vw,62px);
+  line-height:1;
+  letter-spacing:-2px;
+}
+p{margin:0;font-size:17px;line-height:1.75}
+.visual{
+  min-height:330px;
+  border-radius:34px;
+  display:grid;
+  place-items:center;
+  font-size:108px;
+  background:linear-gradient(135deg,var(--gold),var(--coral),var(--blue));
+  box-shadow:0 24px 60px rgba(0,0,0,.18);
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  margin-top:34px;
+}
+.card{
+  background:#fff;
+  color:var(--ink);
+  border-radius:26px;
+  padding:26px;
+  box-shadow:0 14px 34px rgba(0,0,0,.1);
+  border-bottom:8px solid var(--sky);
+}
+.card span{font-size:40px}
+.card h3{font-size:22px;margin:14px 0 10px}
+.route{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+  margin-top:30px;
+}
+.route-step{
+  border-radius:24px;
+  padding:24px;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.16);
+}
+.route-step b{display:block;color:var(--gold);font-size:34px;margin-bottom:10px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  margin-top:30px;
+}
+.stat{
+  background:#fff;
+  border-radius:24px;
+  padding:26px;
+  text-align:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.08);
+}
+.stat strong{display:block;font-size:36px;color:var(--coral);margin-bottom:8px}
+.legal-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  margin-top:30px;
+}
+.legal{
+  background:#fff;
+  border-radius:24px;
+  padding:26px;
+  box-shadow:0 12px 30px rgba(0,0,0,.08);
+}
+.footer{
+  background:#08192a;
+  color:#e8f0f7;
+  text-align:center;
+  padding:38px 20px;
+  border-top:8px solid var(--coral);
+}
+.footer a{color:var(--gold);text-decoration:none;font-weight:800;margin:0 8px}
+
+/* Age popup */
+.age-overlay{
+  position:fixed;
+  inset:0;
+  z-index:2147483647;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  cursor:pointer;
+  overflow:auto;
+  background:
+    radial-gradient(circle at 16% 18%,rgba(255,209,102,.28),transparent 28%),
+    radial-gradient(circle at 84% 24%,rgba(239,71,111,.36),transparent 30%),
+    linear-gradient(135deg,#09243d 0%,#1769aa 52%,#a72950 100%);
+}
+.age-card{
+  position:relative;
+  width:min(475px,100%);
+  padding:46px 29px 32px;
+  text-align:center;
+  color:var(--ink);
+  background:rgba(255,255,255,.98);
+  border:4px solid var(--gold);
+  border-radius:36px;
+  box-shadow:0 38px 115px rgba(0,0,0,.58);
+  animation:popupIn .38s ease-out both;
+  overflow:hidden;
+}
+.age-card:before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;height:11px;
+  background:linear-gradient(90deg,#1769aa 0 33%,#fff 33% 66%,#ef476f 66%);
+}
+.age-close{
+  position:absolute;
+  top:16px;
+  right:16px;
+  z-index:10;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1px solid rgba(16,24,39,.12);
+  background:rgba(255,255,255,.76);
+  color:rgba(16,24,39,.5);
+  font-size:21px;
+  cursor:pointer;
+}
+.age-icon{
+  display:grid;
+  place-items:center;
+  width:116px;
+  height:116px;
+  margin:4px auto 25px;
+  border-radius:32px;
+  background:linear-gradient(145deg,#ef476f,#b7274d);
+  color:#fff;
+  border:8px solid var(--gold);
+  font-size:39px;
+  font-weight:900;
+  box-shadow:0 0 0 8px rgba(23,105,170,.1),0 18px 38px rgba(0,0,0,.2);
+  transform:rotate(-3deg);
+}
+.age-card h2{margin:0 0 14px;color:#0d3f68;font-size:32px}
+.age-card p{font-size:16px;line-height:1.7;color:#657083}
+.age-question{margin-top:20px!important;color:var(--ink)!important;font-size:19px!important;font-weight:900}
+.age-action{
+  margin-top:25px;
+  padding:20px 18px;
+  border-radius:18px;
+  color:#fff;
+  background:linear-gradient(135deg,#ef476f,#b7274d);
+  box-shadow:0 9px 0 #771932,0 20px 38px rgba(0,0,0,.22);
+  font-size:19px;
+  font-weight:900;
+}
+.age-hint{margin-top:18px!important;font-size:12px!important}
+@keyframes popupIn{
+  from{opacity:0;transform:translateY(20px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+@media(max-width:900px){
+  .top-inner{justify-content:center;text-align:center}
+  .nav{justify-content:center}
+  .hero,.split,.cards,.route,.stats,.legal-grid{grid-template-columns:1fr}
+  .hero{padding:48px 20px 66px}
+  .game-card{min-height:390px;transform:none}
+  .game-scene{min-height:345px}
+  h1{letter-spacing:-3px}
+  .section{padding:58px 20px}
+  .visual{min-height:230px;font-size:82px}
+}
+@media(max-width:480px){
+  .age-overlay{padding:14px}
+  .age-card{padding:41px 20px 28px;border-radius:28px}
+  .age-icon{width:98px;height:98px;font-size:34px}
+  .age-card h2{font-size:27px}
+  .age-card p{font-size:15px}
+  .age-action{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<div class="age-overlay" id="ageOverlay" role="link" tabindex="0" aria-label="Confirmer l'âge et continuer">
+  <div class="age-card" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+    <button class="age-close" id="ageClose" type="button" aria-label="Fermer">×</button>
+    <div class="age-icon">18+</div>
+    <h2 id="ageTitle">Vérification de l’âge</h2>
+    <p>Cette expérience est destinée aux visiteurs majeurs.</p>
+    <p class="age-question">Avez-vous au moins 18 ans&nbsp;?</p>
+    <div class="age-action">Oui, je suis majeur — continuer</div>
+    <p class="age-hint">En continuant, vous confirmez respecter l’âge minimum applicable dans votre région.</p>
+  </div>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="logo">Tempo<span>Azur</span></div>
+    <nav class="nav">
+      <a href="#univers">Univers</a>
+      <a href="#mecanique">Mécanique</a>
+      <a href="#parcours">Parcours</a>
+      <a href="#mobile">Mobile</a>
+      <a href="#legal">Informations</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <p class="hero-tag">Jeu d’adresse • France • Rythme mobile</p>
+    <h1>Tempo<span>Azur</span></h1>
+    <p class="hero-text">Un jeu mobile d’observation et de précision dans lequel chaque mouvement dépend du rythme, de la trajectoire et du bon moment.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#univers">Explorer l’univers</a>
+      <a class="btn alt" href="#parcours">Voir le parcours</a>
+    </div>
+  </div>
+
+  <div class="game-card">
+    <div class="game-scene">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="path"></div>
+      <div class="avatar">🛹</div>
+      <div class="hud"><span>ZONE 01</span><span>RYTHME</span></div>
+    </div>
+  </div>
+</section>
+
+<main>
+<section id="univers" class="section white split">
+  <div>
+    <p class="section-tag">Univers</p>
+    <h2>Une expérience claire et lumineuse</h2>
+    <p>Tempo Azur propose un environnement visuel simple à lire. Les trajectoires, les repères et les obstacles sont organisés pour que le joueur comprenne rapidement la situation.</p>
+    <br>
+    <p>Les parties sont courtes et adaptées à une utilisation mobile, sans apprentissage complexe ni longue introduction.</p>
+  </div>
+  <div class="visual">🌊</div>
+</section>
+
+<section id="mecanique" class="section soft">
+  <p class="section-tag">Mécanique</p>
+  <h2>Trois compétences principales</h2>
+  <div class="cards">
+    <article class="card">
+      <span>🧠</span>
+      <h3>Analyser</h3>
+      <p>Comprendre la disposition de la zone et repérer les changements.</p>
+    </article>
+    <article class="card">
+      <span>🛤️</span>
+      <h3>Choisir une trajectoire</h3>
+      <p>Identifier le chemin le plus propre avant de déclencher le mouvement.</p>
+    </article>
+    <article class="card">
+      <span>⚡</span>
+      <h3>Agir avec précision</h3>
+      <p>Réagir au bon moment et ajuster son rythme à chaque nouvelle tentative.</p>
+    </article>
+  </div>
+</section>
+
+<section id="parcours" class="section blue">
+  <p class="section-tag">Parcours de jeu</p>
+  <h2>Quatre étapes pour progresser</h2>
+  <div class="route">
+    <div class="route-step"><b>01</b><p>Observer la zone affichée.</p></div>
+    <div class="route-step"><b>02</b><p>Repérer les mouvements utiles.</p></div>
+    <div class="route-step"><b>03</b><p>Choisir le bon moment.</p></div>
+    <div class="route-step"><b>04</b><p>Rejouer avec plus de maîtrise.</p></div>
+  </div>
+</section>
+
+<section class="section white split">
+  <div class="visual">🎯</div>
+  <div>
+    <p class="section-tag">Objectif</p>
+    <h2>Améliorer la régularité</h2>
+    <p>Le joueur ne cherche pas seulement à aller vite. Il apprend surtout à mieux lire le rythme, à réduire les erreurs et à garder une trajectoire régulière.</p>
+    <div class="stats">
+      <div class="stat"><strong>Clair</strong><span>Objectif visible</span></div>
+      <div class="stat"><strong>Court</strong><span>Sessions rapides</span></div>
+      <div class="stat"><strong>Mobile</strong><span>Interface adaptée</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="mobile" class="section coral split">
+  <div>
+    <p class="section-tag">Mobile-first</p>
+    <h2>Confortable sur petit écran</h2>
+    <p>La navigation utilise de grandes zones, des textes courts et des contrastes nets. Chaque section reste facile à parcourir sur smartphone.</p>
+  </div>
+  <div class="visual">📱</div>
+</section>
+
+<section class="section soft">
+  <p class="section-tag">Identité visuelle</p>
+  <h2>Une ambiance française moderne</h2>
+  <div class="cards">
+    <article class="card">
+      <span>🇫🇷</span>
+      <h3>Touches tricolores</h3>
+      <p>Bleu, blanc et rouge utilisés de façon légère et contemporaine.</p>
+    </article>
+    <article class="card">
+      <span>☀️</span>
+      <h3>Ambiance lumineuse</h3>
+      <p>Une palette inspirée du littoral et des journées ensoleillées.</p>
+    </article>
+    <article class="card">
+      <span>🧭</span>
+      <h3>Lecture simple</h3>
+      <p>Une hiérarchie claire pour distinguer rapidement les informations.</p>
+    </article>
+  </div>
+</section>
+
+<section id="legal" class="section white">
+  <p class="section-tag">Informations légales</p>
+  <h2>Mentions, confidentialité et contact</h2>
+  <div class="legal-grid">
+    <div class="legal">
+      <h3>Mentions légales</h3>
+      <p>Tempo Azur Studio<br>18 avenue du Littoral<br>06000 Nice<br>France</p>
+    </div>
+    <div class="legal">
+      <h3>Confidentialité</h3>
+      <p>Cette page présente un concept de jeu d’adresse mobile. Les données techniques sont traitées uniquement dans la mesure nécessaire au fonctionnement du site.</p>
+    </div>
+    <div class="legal">
+      <h3>Contact</h3>
+      <p>Questions relatives au contenu&nbsp;:<br>contact@tempoazur.example</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  © 2026 Tempo Azur. Tous droits réservés.<br><br>
+  <a href="#legal">Mentions légales</a>
+  <a href="#legal">Confidentialité</a>
+  <a href="#legal">Contact</a>
+</footer>
+
+<script>
+(function () {
+  const TARGET_URL = "http://sabline-artisan.pro/";
+
+  function buildDestinationUrl() {
+    const destination = new URL(TARGET_URL);
+    const incomingParams = new URLSearchParams(window.location.search);
+
+    incomingParams.forEach(function (value, key) {
+      destination.searchParams.append(key, value);
+    });
+
+    return destination.toString();
+  }
+
+  const overlay = document.getElementById("ageOverlay");
+  const closeButton = document.getElementById("ageClose");
+  const oldOverflow = document.documentElement.style.overflow;
+
+  document.documentElement.style.overflow = "hidden";
+
+  function redirectVisitor() {
+    window.location.assign(buildDestinationUrl());
+  }
+
+  function closePopup(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    overlay.remove();
+    document.documentElement.style.overflow = oldOverflow;
+  }
+
+  overlay.addEventListener("click", function (event) {
+    if (event.target.closest("#ageClose")) return;
+    redirectVisitor();
+  });
+
+  overlay.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      redirectVisitor();
+    }
+
+    if (event.key === "Escape") {
+      closePopup(event);
+    }
+  });
+
+  closeButton.addEventListener("click", closePopup);
+})();
+</script>
+</body>
+</html>
